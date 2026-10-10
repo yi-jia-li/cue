@@ -38,7 +38,15 @@ def calculate_Q(wave, spec):
     Q = jnp.trapezoid(integrand[::-1], x=nu[::-1])
     return Q
 
-def total_log_luminosity(param=jnp.zeros((1,4,2)), wave=None, spec=None, ion_edges=jnp.array([HeII_edge, OII_edge, HeI_edge, 911.6])):
+def total_log_luminosity(param=None, wave=None, spec=None, ion_edges=None):
+
+    # The defaults are built here and not in the signature. A jax array in the
+    # signature is made at import time, which starts the JAX backend and its
+    # threads in any process that imports this module, and JAX is not fork safe.
+    if param is None:
+        param = jnp.zeros((1,4,2))
+    if ion_edges is None:
+        ion_edges = jnp.array([HeII_edge, OII_edge, HeI_edge, 911.6])
 
     num_edges = len(ion_edges)
     log_Ltotal = jnp.zeros((len(param),num_edges))
